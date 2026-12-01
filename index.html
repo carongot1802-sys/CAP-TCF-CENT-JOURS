@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cap TCF 100 jours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+/* VOICE: calm, encouraging coach for a B1-B2 learner; everything in French, Vietnamese only in vocab glosses.
+   IDEA: a tear-off desk calendar (éphéméride): one page a day, the red day number is the hero.
+   PICTURE: the day sheet with its huge number, theme and 20-minute timer; the 100-square calendar as the second picture.
+   COLOUR and TYPE: white paper, ink, calendar red as the one sharp accent, soft blue for listening blocks; Big Shoulders Display numbers, Figtree text.
+   LAYOUT: header bar, day sheet + timer, then Écoute / Lecture / Vocabulaire stacked; tabs for Calendrier, Révision, Ressources; stacks below 600px. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#F6F6F3,#121315);--paper:light-dark(#FFFFFF,#1B1D20);--ink:light-dark(#1B1C1E,#ECECEA);--muted:light-dark(#62656B,#A3A6AC);--line:light-dark(#E2E1DC,#2D3035);
+ --red:light-dark(#D7372A,#FF6B5E);--tear:light-dark(#D7372A,#B53026);--reds:light-dark(#FCE7E4,#3A201D);--blue:light-dark(#2463A8,#7AB4F0);--blues:light-dark(#E6EFF9,#1A2A3C);
+ --ok:light-dark(#18804A,#5BD08E);--oks:light-dark(#DFF3E7,#173424);--bad:light-dark(#C63B3B,#F2777C);--bads:light-dark(#FBE3E3,#3D1D21);
+ --fd:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;--fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--fb);overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap;padding-block:6px}
+.brand{font-family:var(--fd);font-weight:800;font-size:1.6rem;letter-spacing:.01em;text-decoration:none;color:var(--ink)}
+.brand span{color:var(--red)}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav a{padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--ink);color:var(--paper)}
+main{padding-block:24px 64px;display:flex;flex-direction:column;gap:20px}
+.banner{background:var(--reds);border:1px solid var(--red);border-radius:14px;padding:12px 16px;font-weight:600}
+.sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.tear{background:var(--tear);color:#fff;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;position:relative}
+.tear::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:radial-gradient(circle at 8px -2px,var(--bg) 6px,transparent 7px) 0 0/16px 10px repeat-x}
+.tear .k{font-weight:700;letter-spacing:.04em;opacity:.9;margin-top:6px}
+.tear .num{font-family:var(--fd);font-weight:800;font-size:clamp(5.5rem,16vw,9rem);line-height:.85}
+.tear .num small{font-size:.32em;opacity:.8}
+.tear .th{font-family:var(--fd);font-weight:700;font-size:1.9rem;text-transform:capitalize}
+.side{padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-family:var(--fd);font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;color:var(--muted)}
+.timer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.clock{font-family:var(--fd);font-weight:800;font-size:2.6rem;font-variant-numeric:tabular-nums;line-height:1}
+.btn{text-decoration:none;display:inline-flex;align-items:center;border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.daynav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card>h2{font-family:var(--fd);font-weight:800;font-size:2rem;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card>h2 .t{font-family:var(--fb);font-size:.9rem;font-weight:600;color:var(--muted)}
+.hint{color:var(--muted);margin:6px 0 14px}
+.player{background:var(--blues);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.player .kind{font-weight:700;color:var(--blue)}
+.transcript{margin-top:6px;display:flex;flex-direction:column;gap:8px}
+.transcript p{margin:0}
+.transcript b{color:var(--blue)}
+.q{border:0;margin:0 0 16px;padding:0}
+.q legend{font-weight:700;margin-bottom:8px;padding:0}
+.opts{display:grid;gap:6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;background:var(--paper);min-height:44px}
+.opts input{margin-top:5px;accent-color:var(--red)}
+.opts label.is-ok{border-color:var(--ok);background:var(--oks)}
+.opts label.is-no{border-color:var(--bad);background:var(--bads)}
+.lt{display:inline-block;width:1.4em;font-weight:700;color:var(--muted)}
+textarea{width:100%;min-height:70px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);font-size:16px;resize:vertical}
+.model{background:var(--bg);border-left:4px solid var(--ok);padding:10px 12px;border-radius:0 10px 10px 0;margin-top:8px}
+.article{font-size:1.05rem;line-height:1.75;max-width:70ch}
+.article h3{font-family:var(--fd);font-weight:700;font-size:1.7rem;margin-bottom:8px}
+.article p{margin:0 0 10px}
+.src{font-size:.85rem;color:var(--muted)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.voc{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;background:var(--paper)}
+.voc .w{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-weight:700;font-size:1.05rem}
+.voc .d{font-size:.93rem}
+.voc .vi{font-size:.9rem;color:var(--red)}
+.hidevi .voc .vi,.hidedef .voc .d{filter:blur(5px);cursor:pointer}
+.say{width:36px;height:36px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);display:inline-grid;place-items:center;cursor:pointer;color:var(--red);padding:0}
+.say svg{width:16px;height:16px}
+.result{font-weight:700}
+.result.good{color:var(--ok)}
+.cal{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.cell{aspect-ratio:1;max-width:100%;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);display:grid;place-items:center;font-family:var(--fd);font-weight:700;font-size:1.1rem;text-decoration:none;color:var(--muted);position:relative}
+.cell.done{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.cell.today{border-color:var(--red);color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.cell.done.today{color:var(--paper)}
+.cell.late{background:var(--reds)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1.5px solid var(--line)}
+.themes{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.88rem;background:var(--paper)}
+.links{display:grid;gap:10px}
+.links a{display:block;border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--ink);background:var(--paper)}
+.links a b{display:block;color:var(--red)}
+.links a span{color:var(--muted);font-size:.93rem}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.92rem}
+input[type=date],input[type=time]{padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);font-size:16px;min-height:44px}
+.small{font-size:.9rem}.muted{color:var(--muted)}
+.ep{font-family:var(--fd);font-size:1.35rem;line-height:1.2;margin:2px 0 4px}.evoc{padding:14px 16px;margin-top:10px}.evoc>summary{font-weight:700;cursor:pointer}
+@media(max-width:700px){header{position:static}.sheet{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.cal{grid-template-columns:repeat(5,minmax(0,1fr))}nav{margin-left:0;width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="wrap bar"><a class="brand" href="#aujourdhui">Cap <span>TCF</span> · 100 jours</a><nav id="nav"><a href="#aujourdhui" data-r="aujourdhui">Aujourd'hui</a><a href="#calendrier" data-r="calendrier">Calendrier</a><a href="#revision" data-r="revision">Révision</a><a href="#reglages" data-r="reglages">Rappel et réglages</a></nav></div></header>
+<main class="wrap" id="main"><div class="card"><p>Chargement des 100 journées…</p></div></main>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+const KEY="cap-tcf-100";let S={start:null,done:{},ans:{},remind:"19:00"};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+if(!S.start){S.start=iso(new Date());save();}
+const dayIndex=()=>{const [y,m,d]=S.start.split("-").map(Number);const st=new Date(y,m-1,d),now=new Date();const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());return Math.min(100,Math.max(1,Math.round((t-st)/864e5)+1));};
+const dateOf=n=>{const [y,m,d]=S.start.split("-").map(Number);const x=new Date(y,m-1,d+n-1);return x.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});};
+const tts=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const say=t=>tts?`<button type="button" class="say" data-say="${esc(t)}" aria-label="Écouter">${SPK}</button>`:"";
+function voices(){return tts?speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)):[];}
+function speakOne(t,rate,voice,pitch,end){const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=rate||1;if(voice)u.voice=voice;u.pitch=pitch||1;if(end)u.onend=end;speechSynthesis.speak(u);return u;}
+function speak(t){if(!tts)return;try{speechSynthesis.cancel();const v=voices();speakOne(t,.95,v[0]);}catch(e){}}
+let D=[],E=[];
+
+function streak(){let n=0;for(let i=dayIndex();i>=1;i--){if(S.done[i])n++;else if(i===dayIndex())continue;else break;}return n;}
+const doneCount=()=>Object.keys(S.done).length;
+const L="ABCD";
+
+/* ---------- day view ---------- */
+function dayView(n){const d=D[n-1],e=E[n-1],today=dayIndex(),a=S.ans[n]||{};const done=S.done[n];
+ const qHTML=(qs,pre)=>qs.map((q,i)=>`<fieldset class="q" data-k="${pre}${i}" data-a="${q[2]}"><legend>${i+1}. ${esc(q[0])}</legend><div class="opts">${q[1].map((o,j)=>`<label for="${pre}${i}-${j}"><input type="radio" name="${pre}${i}" id="${pre}${i}-${j}" value="${j}" ${a[pre+i]===j?"checked":""}><span><span class="lt">${L[j]}</span>${esc(o)}</span></label>`).join("")}</div></fieldset>`).join("");
+ const late=n<today&&!done;
+ return `${n===today&&!done&&pastReminder()?`<div class="banner">C'est l'heure de ta mission du jour. Une demi-heure, et la journée ${n} est faite.</div>`:""}
+ <section class="sheet" aria-label="Journée ${n}"><div class="tear"><div class="k">${esc(dateOf(n))}${n===today?" · aujourd'hui":""}</div><div class="num">${n}<small> / 100</small></div><div class="th">${esc(d.th)}</div></div>
+ <div class="side"><div class="stats"><div class="stat"><b>${doneCount()}</b><span>journées faites</span></div><div class="stat"><b>${streak()}</b><span>jours d'affilée</span></div><div class="stat"><b>${done?done.score+"/"+(done.max||6):"–"}</b><span>score du jour</span></div></div>
+ <div><div class="small muted">Chronomètre · 30 minutes conseillées</div><div class="timer"><span class="clock" id="clock">30:00</span><button class="btn" type="button" id="tgo">Démarrer</button><button class="btn ghost" type="button" id="treset">Remettre à zéro</button></div></div>
+ <div class="daynav"><a class="btn ghost" href="#jour-${Math.max(1,n-1)}" ${n===1?'aria-disabled="true"':""}>Jour précédent</a><a class="btn ghost" href="#jour-${Math.min(100,n+1)}">Jour suivant</a>${n!==today?`<a class="btn red" href="#aujourdhui">Revenir à aujourd'hui</a>`:""}</div>
+ ${late?`<p class="small" style="margin:0;color:var(--red)">Journée en retard : rattrape-la quand tu peux, sans culpabiliser.</p>`:""}${n>today?`<p class="small muted" style="margin:0">Cette journée est prévue plus tard. Tu peux l'ouvrir en avance si tu veux.</p>`:""}</div></section>
+
+ <section class="card" id="ecoute"><h2>1 · Compréhension orale <span class="t">environ 18 minutes</span></h2>
+ <div class="player"><div class="kind">RFI · Journal en français facile</div><div class="ep">Épisode du ${esc(e.date)}</div><div class="row"><a class="btn red" href="${esc(e.url)}" target="_blank" rel="noopener">Ouvrir l'épisode sur RFI</a></div>
+ <ol class="small" style="margin:0;padding-left:1.2em"><li>Première écoute sans rien noter : repère les sujets du journal.</li><li>Lis les huit questions, puis réécoute : elles suivent l'ordre du journal.</li><li>Corrige à la fin de la page, puis relis la transcription publiée sur la page RFI de l'épisode.</li></ol></div>
+ <div style="margin-top:16px">${qHTML(e.q.map(x=>[x.t,x.o,x.a]),"e")}</div>
+ <fieldset class="q"><legend>9. Question ouverte · ${esc(e.o[0])}</legend><textarea id="eo" aria-label="Ta réponse">${esc(a.eo||"")}</textarea><details><summary>Voir des éléments de réponse</summary><div class="model">${esc(e.o[1])}</div></details></fieldset>
+ <details class="card evoc" id="evoc"${done?" open":""}><summary>Vocabulaire de l'épisode · ${e.v.length} mots difficiles <span class="small muted">(à ouvrir après l'écoute)</span></summary>
+ <div class="vgrid" style="margin-top:12px">${e.v.map(v=>`<div class="voc"><div class="w"><span lang="fr">${esc(v[0])}</span>${say(v[0])}</div><div class="d">${esc(v[1])}</div><div class="vi" lang="vi">${esc(v[2])}</div></div>`).join("")}</div></details></section>
+
+ <section class="card" id="lecture"><h2>2 · Lecture <span class="t">environ 7 minutes</span></h2><p class="hint">Lis le texte une fois en entier, sans dictionnaire. Puis réponds aux questions.</p>
+ <article class="article"><h3>${esc(d.a.ti)}</h3>${d.a.p.map(p=>`<p>${esc(p)}</p>`).join("")}<div class="src">Texte d'entraînement adapté de sujets d'actualité. Personnes, lieux et chiffres sont fictifs ou arrondis.</div></article>
+ <div style="margin-top:16px">${qHTML(d.aq,"a")}</div>
+ <fieldset class="q"><legend>3. Expression · ${esc(d.ao[0])}</legend><textarea id="ao" aria-label="Ta réponse">${esc(a.ao||"")}</textarea><details><summary>Voir un exemple de réponse</summary><div class="model">${esc(d.ao[1])}</div></details></fieldset></section>
+
+ <section class="card" id="vocab"><h2>3 · Vocabulaire du thème <span class="t">environ 5 minutes</span></h2><p class="hint">Huit mots du thème de la lecture. Cache la traduction, essaie de te rappeler, puis vérifie. Écris une phrase avec deux mots de ton choix.</p>
+ <div class="row" style="margin-bottom:12px"><label class="chip"><input type="checkbox" id="hvi"> Cacher le vietnamien</label><label class="chip"><input type="checkbox" id="hdef"> Cacher la définition</label></div>
+ <div class="vgrid" id="vg">${d.v.map(v=>`<div class="voc"><div class="w"><span lang="fr">${esc(v[0])}</span>${say(v[0])}</div><div class="d">${esc(v[1])}</div><div class="vi" lang="vi">${esc(v[2])}</div></div>`).join("")}</div></section>
+
+ <section class="card"><div class="row" style="justify-content:space-between"><div><h2 style="font-family:var(--fd);font-size:1.8rem">Terminer la journée</h2><p class="small muted" style="margin:4px 0 0">Corrige tes réponses et enregistre ta progression sur cet appareil.</p></div><button class="btn red" type="button" id="finish">${done?"Corriger à nouveau":"Corriger et valider"}</button></div><p class="result" id="res" aria-live="polite">${done?`Journée validée · ${done.score}/${done.max||6}`:""}</p></section>`;}
+function pastReminder(){const [h,m]=(S.remind||"19:00").split(":").map(Number);const n=new Date();return n.getHours()*60+n.getMinutes()>=h*60+m;}
+
+let timer=null,left=1800;
+function bindDay(n){left=1800;clearInterval(timer);timer=null;
+ const draw=()=>{$("#clock").textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;};
+ $("#tgo").onclick=()=>{if(timer){clearInterval(timer);timer=null;$("#tgo").textContent="Reprendre";return;}timer=setInterval(()=>{left=Math.max(0,left-1);draw();if(!left){clearInterval(timer);timer=null;$("#clock").textContent="Fini !";}},1000);$("#tgo").textContent="Pause";};
+ $("#treset").onclick=()=>{clearInterval(timer);timer=null;left=1800;draw();$("#tgo").textContent="Démarrer";};
+ const store=()=>{const a=S.ans[n]||{};$$("fieldset[data-k]").forEach(f=>{const c=$("input:checked",f);if(c)a[f.dataset.k]=+c.value;});a.eo=$("#eo").value;a.ao=$("#ao").value;S.ans[n]=a;save();};
+ $("#main").addEventListener("change",e=>{if(e.target.matches("input[type=radio]"))store();});
+ $("#main").addEventListener("input",e=>{if(e.target.matches("textarea"))store();});
+ $("#hvi").onchange=e=>$("#vg").classList.toggle("hidevi",e.target.checked);$("#hdef").onchange=e=>$("#vg").classList.toggle("hidedef",e.target.checked);
+ $("#vg").addEventListener("click",e=>{const x=e.target.closest(".vi,.d");if(x)x.style.filter="none";});
+ $("#finish").onclick=()=>{let le=0,rd=0,miss=0,first=null;$$("fieldset[data-k]").forEach(f=>{const ans=+f.dataset.a,c=$("input:checked",f);$$("label",f).forEach((l,j)=>{l.classList.remove("is-ok","is-no");});
+   if(!c){miss++;if(!first)first=f;return;}$$("label",f)[ans].classList.add("is-ok");if(+c.value===ans){if(f.dataset.k[0]==="e")le++;else rd++;}else c.closest("label").classList.add("is-no");});
+  const r=$("#res");
+  if(miss){r.textContent=`Il reste ${miss} question${miss>1?"s":""} sans réponse. Réponds à toutes les questions avant de corriger.`;r.className="result";first.scrollIntoView({behavior:"smooth",block:"center"});return;}
+  const score=le+rd,max=10;S.done[n]={score,max,le,rd,at:iso(new Date())};save();
+  r.textContent=`Journée ${n} validée · ${score}/10 (écoute ${le}/8, lecture ${rd}/2). ${le>=7?"Excellent niveau d'écoute, tu es dans la zone B2.":le>=5?"Bien. Réécoute les passages des questions ratées avec la transcription RFI.":"Courage : réécoute l'épisode avec la transcription sous les yeux, puis refais les questions demain."}`;r.className="result"+(score>=8?" good":"");
+  $("#evoc").open=true;};
+ draw();}
+
+/* ---------- calendar ---------- */
+function calView(){const today=dayIndex();const scores=Object.values(S.done).map(x=>x.score/(x.max||6)*10);const avg=scores.length?(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):"–";
+ const th={};D.forEach((d,i)=>{if(S.done[i+1])th[d.th]=(th[d.th]||0)+1;});
+ return `<section class="card"><h2>Mes 100 jours <span class="t">début le ${esc(new Date(S.start).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}))}</span></h2>
+ <div class="stats" style="margin:14px 0"><div class="stat"><b>${doneCount()}</b><span>journées faites</span></div><div class="stat"><b>${streak()}</b><span>jours d'affilée</span></div><div class="stat"><b>${avg}</b><span>score moyen sur 10</span></div></div>
+ <div class="cal">${D.map((d,i)=>{const n=i+1;const c=["cell",S.done[n]?"done":"",n===today?"today":"",n<today&&!S.done[n]?"late":""].join(" ");return `<a class="${c}" href="#jour-${n}" title="Jour ${n} · RFI du ${esc(E[i]?E[i].date:"")} · ${esc(d.th)}">${n}</a>`;}).join("")}</div>
+ <div class="legend"><span><i style="background:var(--ink);border-color:var(--ink)"></i>faite</span><span><i style="border-color:var(--red)"></i>aujourd'hui</span><span><i style="background:var(--reds)"></i>à rattraper</span><span><i></i>à venir</span></div></section>
+ <section class="card"><h2>Thèmes des lectures</h2><p class="hint">Chaque thème de lecture revient cinq fois, dans un ordre mélangé. Les écoutes suivent l’actualité RFI, du 8 juillet au 30 novembre 2026.</p><div class="themes">${[...new Set(D.map(d=>d.th))].map(t=>`<span class="chip">${esc(t)} · ${th[t]||0}/5</span>`).join("")}</div></section>`;}
+
+/* ---------- revision ---------- */
+function revView(){return `<section class="card"><h2>Révision du vocabulaire <span class="t">10 questions</span></h2><p class="hint">Les mots (thème et épisodes RFI) viennent des journées déjà faites (ou des journées passées si tu n'en as validé aucune). Retrouver un mot à partir de sa définition, c'est le meilleur entraînement pour la mémoire.</p><div id="rq"></div></section>`;}
+function revBind(){const pool=[];const lim=dayIndex();D.forEach((d,i)=>{if(S.done[i+1]||(!doneCount()&&i<lim)){d.v.forEach(v=>pool.push(v));(E[i]?E[i].v:[]).forEach(v=>pool.push(v));}});
+ const el=$("#rq");if(pool.length<4){el.innerHTML="<p>Valide au moins une journée pour débloquer la révision.</p>";return;}
+ const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+ const qs=sh(pool).slice(0,10).map(v=>{const o=sh([v].concat(sh(pool.filter(x=>x[0]!==v[0])).slice(0,3)));return{v,o,a:o.indexOf(v)};});let k=0,s=0;
+ const show=()=>{if(k>=qs.length){el.innerHTML=`<p style="font-family:var(--fd);font-size:2.4rem;margin:0">${s} / ${qs.length}</p><p>${s>=8?"Ton vocabulaire s'installe. Bravo !":"Revois ces mots demain : la répétition espacée fait la différence."}</p><button class="btn red" type="button" id="ra">Nouvelle série</button>`;$("#ra").onclick=revBind;return;}
+  const q=qs[k];el.innerHTML=`<p class="small muted">Question ${k+1} sur ${qs.length} · score ${s}</p><p style="font-weight:700;font-size:1.1rem">Quel mot correspond à : « ${esc(q.v[1])} » ?</p><div class="opts">${q.o.map((o,j)=>`<label><input type="radio" name="rv" value="${j}"><span>${esc(o[0])}</span></label>`).join("")}</div><p class="result" id="rf"></p>`;
+  $(".opts",el).onchange=e=>{const j=+e.target.value;$$(".opts label",el).forEach((l,i)=>{if(i===q.a)l.classList.add("is-ok");});if(j===q.a)s++;else e.target.closest("label").classList.add("is-no");$$("input",el).forEach(x=>x.disabled=true);speak(q.v[0]);
+   $("#rf").innerHTML=`${j===q.a?"Correct !":"Non : c'est « "+esc(q.v[0])+" »."} <span class="muted">${esc(q.v[2])}</span> <button class="btn ghost" type="button" id="rn" style="margin-left:8px">Suivante</button>`;$("#rn").onclick=()=>{k++;show();};};};show();}
+
+/* ---------- settings ---------- */
+function setView(){return `<section class="card"><h2>Rappel quotidien</h2><p class="hint">Choisis l'heure de ta séance. Quand tu ouvres l'application après cette heure sans avoir fait ta journée, un message te le rappelle.</p>
+ <div class="row"><label class="f" for="rt">Heure de ma séance<input type="time" id="rt" value="${esc(S.remind||"19:00")}"></label></div>
+ <p class="small" style="margin-top:14px">Cette page ne peut pas envoyer de notification sur ton téléphone. Pour ne jamais oublier, crée une alarme quotidienne à la même heure, avec le lien de cette page dans le titre.</p></section>
+ <section class="card"><h2>Mon calendrier</h2><p class="hint">Le jour 1 correspond à cette date. Change-la si tu commences plus tard ou si tu veux reprendre le programme.</p>
+ <div class="row"><label class="f" for="sd">Date du jour 1<input type="date" id="sd" value="${esc(S.start)}"></label><button class="btn" type="button" id="sdok">Enregistrer</button></div>
+ <div class="row" style="margin-top:16px"><button class="btn ghost" type="button" id="wipe">Effacer toute ma progression</button><span class="small muted" id="wmsg" aria-live="polite"></span></div>
+ <p class="small muted">Ta progression est gardée seulement dans ce navigateur, sur cet appareil.</p></section>
+ <section class="card"><h2>Pour aller plus loin</h2><p class="hint">Les écoutes de l'application sont de vrais épisodes RFI ; les lectures sont des textes d'entraînement. Complète avec d'autres médias francophones.</p>
+ <div class="links"><a href="https://francaisfacile.rfi.fr/fr/podcasts/journal-en-fran%C3%A7ais-facile/"><b>RFI · Journal en français facile</b><span>Dix minutes d'actualité chaque jour, avec la transcription. Idéal pour la compréhension orale.</span></a>
+ <a href="https://francaisfacile.rfi.fr/fr/comprendre-actualit%C3%A9-fran%C3%A7ais/b1/"><b>RFI · Comprendre l'actualité, niveau B1</b><span>Exercices sur des sujets d'actualité, classés par niveau.</span></a>
+ <a href="https://apprendre.tv5monde.com/fr"><b>TV5MONDE · Apprendre le français</b><span>Vidéos et exercices du niveau A1 au niveau B2, par thème.</span></a>
+ <a href="https://www.lemonde.fr/"><b>Le Monde</b><span>Lis un titre et le chapeau d'un article chaque jour sur un des thèmes du programme.</span></a></div></section>`;}
+function setBind(){$("#rt").onchange=e=>{S.remind=e.target.value;save();};
+ $("#sdok").onclick=()=>{const v=$("#sd").value;if(v){S.start=v;save();$("#wmsg").textContent="Date enregistrée.";}};
+ let armed=false;$("#wipe").onclick=()=>{if(!armed){armed=true;$("#wipe").textContent="Confirmer l'effacement";$("#wmsg").textContent="Clique encore une fois pour tout effacer.";return;}S.done={};S.ans={};save();armed=false;$("#wipe").textContent="Effacer toute ma progression";$("#wmsg").textContent="Progression effacée.";};}
+
+/* ---------- router ---------- */
+function route(top){if(!D.length)return;let h=location.hash.slice(1)||"aujourdhui";let n=null;const m=h.match(/^jour-(\d{1,3})$/);if(m)n=Math.min(100,Math.max(1,+m[1]));if(h==="aujourdhui")n=dayIndex();
+ $$("#nav a").forEach(a=>a.setAttribute("aria-current",(a.dataset.r===h||(n&&a.dataset.r==="aujourdhui"&&h==="aujourdhui"))?"page":"false"));
+ try{speechSynthesis.cancel();}catch(e){}clearInterval(timer);timer=null;
+ const M=$("#main");const fresh=M.cloneNode(false);M.replaceWith(fresh);
+ if(n){fresh.innerHTML=dayView(n);bindDay(n);}else if(h==="calendrier")fresh.innerHTML=calView();else if(h==="revision"){fresh.innerHTML=revView();revBind();}else if(h==="reglages"){fresh.innerHTML=setView();setBind();}else{fresh.innerHTML=dayView(dayIndex());bindDay(dayIndex());}
+ if(top)scrollTo({top:0});}
+addEventListener("hashchange",()=>route(true));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){speak(b.dataset.say);}});
+if(tts){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{};}catch(e){}}
+Promise.all([fetch("data.json").then(r=>r.json()),fetch("rfi.json").then(r=>r.json())]).then(([j,k])=>{D=j;E=k;route(false);}).catch(()=>{$("#main").innerHTML='<div class="card"><p>Impossible de charger les exercices. Recharge la page.</p></div>';});
+}
+</script>
+</body></html>
